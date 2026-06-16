@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧的西小邮 - 校园导航助手</title>
+    <style>
+        /* ========== 全局变量 ========== */
+        :root {
+            --primary: #00A8B5;
+            --primary-light: #70D6DD;
+            --primary-dark: #008A9A;
+            --bg-white: #FFFFFF;
+            --bg-light: #F7FAFB;
+            --text-dark: #0F3440;
+            --text-normal: #334448;
+            --text-light: #88999C;
+            --border: #D0DCE0;
+            --shadow: rgba(0, 168, 181, 0.15);
+            --pink: #FFC8DD;
+            --pink-light: #FFE4EC;
+            --radius: 14px;
+            --transition: all 0.3s ease;
+        }
+
+        /* 深色主题 */
+        [data-theme="dark"] {
+            --bg-white: #121F29;
+            --bg-light: #1A2B3C;
+            --text-dark: #FFFFFF;
+            --text-normal: #E8F0F2;
+            --text-light: #88999C;
+            --border: #334448;
+        }
+
+        /* 多彩主题 */
+        [data-theme="colorful"] {
+            --primary: linear-gradient(135deg, #00A8B5, #FFC8DD);
+            --primary-light: #FFE4EC;
+            --bg-white: #FFF7FA;
+            --bg-light: #FFF0F5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-normal);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== 主容器 ========== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 70px; /* 顶部导航高度 */
+            padding-bottom: 140px; /* 底部区域高度 */
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            box-shadow: 0 2px 20px var(--shadow);
+        }
+
+        [data-theme="dark"] .header {
+            background: #1A2B3C;
+        }
+
+        [data-theme="colorful"] .header {
+            background: linear-gradient(135deg, #00A8B5, #FFC8DD);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+        }
+
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .header-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ========== 左侧菜单栏 ========== */
+        .sidebar {
+            width: 220px;
+            background: var(--bg-white);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 140px;
+            overflow-y: auto;
+        }
+
+        [data-theme="dark"] .sidebar {
+            background: #1A2B3C;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            color: var(--text-normal);
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-light);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(0,168,181,0.1), transparent);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .menu-item svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .menu-item span {
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        /* ========== 主内容区域 ========== */
+        .main-content {
+            flex: 1;
+            margin-left: 220px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 对话区域 ========== */
+        .chat-container {
+            flex: 1;
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        [data-theme="dark"] .chat-container {
+            background: #1A2B3C;
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        [data-theme="dark"] .chat-title {
+            color: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ========== 消息气泡 ========== */
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #E8F0F2, #D0DCE0);
+        }
+
+        .message-avatar svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .message-content {
+            background: var(--bg-light);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            line-height: 1.6;
+            color: var(--text-normal);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        [data-theme="dark"] .message-content {
+            background: #243547;
+            color: #E8F0F2;
+        }
+
+        [data-theme="dark"] .message.user .message-content {
+            background: linear-gradient(135deg, #334448, #243547);
+        }
+
+        .message-content a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .message.user .message-content a {
+            color: #B8F0F5;
+        }
+
+        /* ========== 欢迎页面 ========== */
+        .welcome-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        [data-theme="dark"] .welcome-title {
+            color: white;
+        }
+
+        .welcome-desc {
+            color: var(--text-light);
+            margin-bottom: 32px;
+        }
+
+        /* ========== 快捷按钮 ========== */
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .quick-btn {
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-normal);
+        }
+
+        .quick-btn:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0,168,181,0.1), transparent);
+            transform: translateY(-2px);
+        }
+
+        .quick-btn svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+        }
+
+        /* ========== 底部输入区域 ========== */
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 220px;
+            right: 0;
+            padding: 20px 24px;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        [data-theme="dark"] .input-area {
+            background: #1A2B3C;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            transition: var(--transition);
+            background: var(--bg-light);
+            color: var(--text-normal);
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* ========== 左下角西小邮 ========== */
+        .xipost-mascot {
+            position: fixed;
+            bottom: 160px;
+            left: 20px;
+            width: 80px;
+            height: 100px;
+            z-index: 99;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .xipost-mascot:hover {
+            animation: wave 0.5s ease-in-out;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        /* ========== 设置面板 ========== */
+        .panel {
+            position: fixed;
+            top: 70px;
+            right: -400px;
+            width: 380px;
+            height: calc(100vh - 70px);
+            background: var(--bg-white);
+            box-shadow: -4px 0 20px var(--shadow);
+            z-index: 1001;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .panel.open {
+            right: 0;
+        }
+
+        [data-theme="dark"] .panel {
+            background: #1A2B3C;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        [data-theme="dark"] .panel-title {
+            color: white;
+        }
+
+        .panel-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .panel-close:hover {
+            background: var(--border);
+        }
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        [data-theme="dark"] .section-title {
+            color: white;
+        }
+
+        .theme-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            background: var(--bg-light);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .theme-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0,168,181,0.1), transparent);
+        }
+
+        .theme-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            margin: 0 auto 8px;
+        }
+
+        .theme-btn[data-theme="default"] .theme-preview {
+            background: linear-gradient(135deg, #00A8B5, #70D6DD);
+        }
+
+        .theme-btn[data-theme="dark"] .theme-preview {
+            background: #121F29;
+        }
+
+        .theme-btn[data-theme="colorful"] .theme-preview {
+            background: linear-gradient(135deg, #00A8B5, #FFC8DD);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            color: var(--text-normal);
+        }
+
+        .toggle-switch {
+            width: 48px;
+            height: 26px;
+            border-radius: 13px;
+            background: var(--border);
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+
+        /* ========== 遮罩层 ========== */
+        .overlay {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== 提示框 ========== */
+        .toast {
+            position: fixed;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text-dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 2000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ========== 加载动画 ========== */
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* ========== 导航弹窗 ========== */
+        .nav-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 2000;
+            width: 400px;
+            display: none;
+        }
+
+        .nav-popup.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .popup-title {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .campus-btns {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .campus-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            background: var(--bg-light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .campus-btn:hover, .campus-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(0,168,181,0.1), transparent);
+        }
+
+        .location-bubbles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .bubble {
+            padding: 10px 16px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .bubble:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-brand">
+            <!-- 西小邮Logo SVG -->
+            <svg class="logo" viewBox="0 0 100 100">
+                <!-- 头部轮廓 -->
+                <ellipse cx="50" cy="45" rx="32" ry="30" fill="#00A8B5"/>
+                <!-- 耳朵 -->
+                <circle cx="22" cy="38" r="10" fill="#00A8B5"/>
+                <circle cx="22" cy="38" r="6" fill="#70D6DD"/>
+                <circle cx="78" cy="38" r="10" fill="#00A8B5"/>
+                <circle cx="78" cy="38" r="6" fill="#70D6DD"/>
+                <!-- 脸部 -->
+                <ellipse cx="50" cy="48" rx="24" ry="22" fill="#70D6DD"/>
+                <!-- 腮红 -->
+                <ellipse cx="30" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                <ellipse cx="70" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                <!-- 眼睛 -->
+                <circle cx="40" cy="42" r="5" fill="#0F3440"/>
+                <circle cx="60" cy="42" r="5" fill="#0F3440"/>
+                <circle cx="41" cy="41" r="2" fill="white"/>
+                <circle cx="61" cy="41" r="2" fill="white"/>
+                <!-- 嘴巴 -->
+                <path d="M44 55 Q50 60 56 55" stroke="#0F3440" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- 头顶呆毛 -->
+                <path d="M50 15 Q55 5 50 10 Q45 5 50 15" fill="#00A8B5"/>
+                <!-- 信号光环 -->
+                <circle cx="50" cy="12" r="8" fill="none" stroke="#70D6DD" stroke-width="2" opacity="0.6"/>
+                <circle cx="50" cy="12" r="14" fill="none" stroke="#70D6DD" stroke-width="2" opacity="0.3"/>
+                <!-- 身体 -->
+                <ellipse cx="50" cy="85" rx="20" ry="15" fill="#00A8B5"/>
+                <!-- 胸口标识 -->
+                <circle cx="50" cy="82" r="8" fill="#70D6DD"/>
+                <text x="50" y="85" text-anchor="middle" fill="#00A8B5" font-size="10" font-weight="bold">邮</text>
+                <!-- 左手举罗盘 -->
+                <ellipse cx="28" cy="75" rx="8" ry="6" fill="#70D6DD"/>
+                <circle cx="18" cy="70" r="10" fill="#00A8B5"/>
+                <circle cx="18" cy="70" r="7" fill="#70D6DD"/>
+                <path d="M18 63 L20 70 L18 77 L16 70 Z" fill="#00A8B5"/>
+                <!-- 右手叉腰 -->
+                <ellipse cx="72" cy="75" rx="6" ry="8" fill="#70D6DD"/>
+                <!-- 腿 -->
+                <ellipse cx="40" cy="95" rx="6" ry="5" fill="#00A8B5"/>
+                <ellipse cx="60" cy="95" rx="6" ry="5" fill="#00A8B5"/>
+            </svg>
+            <span class="header-title">智慧的西小邮校园导航助手</span>
+        </div>
+        <div class="header-actions">
+            <!-- 帮助中心按钮 -->
+            <button class="header-btn" onclick="toggleHelp()" title="帮助中心">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </button>
+            <!-- 设置按钮 -->
+            <button class="header-btn" onclick="toggleSettings()" title="设置">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </button>
+            <!-- 主题切换按钮 -->
+            <button class="header-btn" onclick="cycleTheme()" title="切换主题">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+            </button>
+            <!-- 全屏按钮 -->
+            <button class="header-btn" onclick="toggleFullscreen()" title="全屏">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"/>
+                    <polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/>
+                    <line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="app-container">
+        <!-- 左侧菜单栏 -->
+        <nav class="sidebar">
+            <div class="menu-item active" onclick="switchMenu('consult')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4"/>
+                    <path d="M12 8h.01"/>
+                </svg>
+                <span>校园日常咨询</span>
+            </div>
+            <div class="menu-item" onclick="switchMenu('navigate')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                </svg>
+                <span>路径导航</span>
+            </div>
+            <div class="menu-item" onclick="switchMenu('guide')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                <span>办事指南</span>
+            </div>
+            <div class="menu-item" onclick="switchMenu('service')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="3" y1="9" x2="21" y2="9"/>
+                    <line x1="9" y1="21" x2="9" y2="9"/>
+                </svg>
+                <span>生活服务</span>
+            </div>
+        </nav>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <span class="chat-title" id="chatTitle">校园日常咨询</span>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 欢迎页面 -->
+                    <div class="welcome-section" id="welcomeSection">
+                        <svg class="welcome-avatar" viewBox="0 0 100 100">
+                            <ellipse cx="50" cy="45" rx="32" ry="30" fill="#00A8B5"/>
+                            <circle cx="22" cy="38" r="10" fill="#00A8B5"/>
+                            <circle cx="22" cy="38" r="6" fill="#70D6DD"/>
+                            <circle cx="78" cy="38" r="10" fill="#00A8B5"/>
+                            <circle cx="78" cy="38" r="6" fill="#70D6DD"/>
+                            <ellipse cx="50" cy="48" rx="24" ry="22" fill="#70D6DD"/>
+                            <ellipse cx="30" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                            <ellipse cx="70" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                            <circle cx="40" cy="42" r="5" fill="#0F3440"/>
+                            <circle cx="60" cy="42" r="5" fill="#0F3440"/>
+                            <circle cx="41" cy="41" r="2" fill="white"/>
+                            <circle cx="61" cy="41" r="2" fill="white"/>
+                            <path d="M44 55 Q50 60 56 55" stroke="#0F3440" stroke-width="2" fill="none"/>
+                            <circle cx="50" cy="12" r="8" fill="none" stroke="#70D6DD" stroke-width="2"/>
+                            <circle cx="50" cy="12" r="14" fill="none" stroke="#70D6DD" stroke-width="2"/>
+                            <ellipse cx="50" cy="85" rx="20" ry="15" fill="#00A8B5"/>
+                            <circle cx="50" cy="82" r="8" fill="#70D6DD"/>
+                            <text x="50" y="85" text-anchor="middle" fill="#00A8B5" font-size="10" font-weight="bold">邮</text>
+                        </svg>
+                        <h2 class="welcome-title">你好，我是西小邮！👋</h2>
+                        <p class="welcome-desc">西安邮电大学智能校园导航助手，为您提供全方位的校园服务</p>
+                    </div>
+                </div>
+
+                <!-- 快捷按钮 -->
+                <div style="padding: 0 24px 20px;" id="quickButtons">
+                    <div class="quick-buttons" id="quickButtonsGrid">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 底部输入区域 -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea class="chat-input" id="chatInput" placeholder="输入您的问题..." rows="1"></textarea>
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- 左下角西小邮 -->
+    <svg class="xipost-mascot" viewBox="0 0 80 100">
+        <ellipse cx="40" cy="40" rx="25" ry="24" fill="#00A8B5"/>
+        <circle cx="18" cy="34" r="8" fill="#00A8B5"/>
+        <circle cx="18" cy="34" r="5" fill="#70D6DD"/>
+        <circle cx="62" cy="34" r="8" fill="#00A8B5"/>
+        <circle cx="62" cy="34" r="5" fill="#70D6DD"/>
+        <ellipse cx="40" cy="43" rx="18" ry="17" fill="#70D6DD"/>
+        <ellipse cx="24" cy="46" rx="4" ry="3" fill="#FFC8DD" opacity="0.6"/>
+        <ellipse cx="56" cy="46" rx="4" ry="3" fill="#FFC8DD" opacity="0.6"/>
+        <circle cx="32" cy="38" r="4" fill="#0F3440"/>
+        <circle cx="48" cy="38" r="4" fill="#0F3440"/>
+        <circle cx="33" cy="37" r="1.5" fill="white"/>
+        <circle cx="49" cy="37" r="1.5" fill="white"/>
+        <path d="M35 49 Q40 53 45 49" stroke="#0F3440" stroke-width="1.5" fill="none"/>
+        <circle cx="40" cy="12" r="6" fill="none" stroke="#70D6DD" stroke-width="2"/>
+        <circle cx="40" cy="12" r="10" fill="none" stroke="#70D6DD" stroke-width="2" opacity="0.5"/>
+        <ellipse cx="40" cy="75" rx="15" ry="12" fill="#00A8B5"/>
+        <circle cx="40" cy="73" r="6" fill="#70D6DD"/>
+        <text x="40" y="76" text-anchor="middle" fill="#00A8B5" font-size="8" font-weight="bold">邮</text>
+        <ellipse cx="28" cy="70" rx="5" ry="4" fill="#70D6DD"/>
+        <circle cx="20" cy="66" r="7" fill="#00A8B5"/>
+        <circle cx="20" cy="66" r="5" fill="#70D6DD"/>
+        <ellipse cx="52" cy="70" rx="5" ry="6" fill="#70D6DD"/>
+        <ellipse cx="32" cy="88" rx="5" ry="4" fill="#00A8B5"/>
+        <ellipse cx="48" cy="88" rx="5" ry="4" fill="#00A8B5"/>
+    </svg>
+
+    <!-- 帮助面板 -->
+    <div class="panel" id="helpPanel">
+        <div class="panel-header">
+            <span class="panel-title">🆘 帮助中心</span>
+            <button class="panel-close" onclick="toggleHelp()">✕</button>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">💡 使用说明</h3>
+            <p style="font-size: 14px; line-height: 1.8; color: var(--text-light);">
+                1. 在对话框输入校园相关问题<br>
+                2. 点击左侧菜单切换功能<br>
+                3. 使用快捷按钮快速提问<br>
+                4. 点击导航跳转高德地图
+            </p>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">📍 功能说明</h3>
+            <p style="font-size: 14px; line-height: 1.8; color: var(--text-light);">
+                • 校园日常咨询：图书馆、食堂、快递等问题<br>
+                • 路径导航：一键跳转到高德地图<br>
+                • 办事指南：校园卡、请假、奖学金等流程<br>
+                • 生活服务：宿舍、网络、校医院等
+            </p>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">📞 联系我们</h3>
+            <p style="font-size: 14px; color: var(--text-light);">
+                智慧校园综合服务中心：88166312<br>
+                长安校区值班室：88166019
+            </p>
+        </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="panel" id="settingsPanel">
+        <div class="panel-header">
+            <span class="panel-title">⚙️ 设置</span>
+            <button class="panel-close" onclick="toggleSettings()">✕</button>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">🎨 主题切换</h3>
+            <div class="theme-buttons">
+                <button class="theme-btn active" data-theme="default" onclick="setTheme('default')">
+                    <div class="theme-preview"></div>
+                    清新青蓝
+                </button>
+                <button class="theme-btn" data-theme="dark" onclick="setTheme('dark')">
+                    <div class="theme-preview"></div>
+                    深色模式
+                </button>
+                <button class="theme-btn" data-theme="colorful" onclick="setTheme('colorful')">
+                    <div class="theme-preview"></div>
+                    蓝粉多彩
+                </button>
+            </div>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">🗣️ 语言切换</h3>
+            <div class="theme-buttons">
+                <button class="theme-btn active" onclick="setLanguage('zh')">🇨🇳 简体中文</button>
+                <button class="theme-btn" onclick="setLanguage('en')">🇺🇸 English</button>
+            </div>
+        </div>
+        <div class="panel-section">
+            <h3 class="section-title">🆕 会话管理</h3>
+            <button class="quick-btn" style="width: 100%; justify-content: center;" onclick="newConversation()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                开始新对话
+            </button>
+        </div>
+    </div>
+
+    <!-- 导航弹窗 -->
+    <div class="nav-popup" id="navPopup">
+        <button class="popup-close" onclick="closeNavPopup()">✕</button>
+        <h3 class="popup-title">🗺️ 选择目标校区</h3>
+        <div class="campus-btns">
+            <button class="campus-btn active" onclick="selectCampus('chang-an')">长安校区</button>
+            <button class="campus-btn" onclick="selectCampus('yan-ta')">雁塔校区</button>
+        </div>
+        <h4 class="popup-title" style="font-size: 14px; margin-bottom: 15px;">📍 选择目的地</h4>
+        <div class="location-bubbles" id="locationBubbles">
+            <button class="bubble" onclick="navigateTo('library')">图书馆</button>
+            <button class="bubble" onclick="navigateTo('canteen')">食堂</button>
+            <button class="bubble" onclick="navigateTo('admin')">行政楼</button>
+            <button class="bubble" onclick="navigateTo('hospital')">校医院</button>
+            <button class="bubble" onclick="navigateTo('dorm')">宿舍</button>
+            <button class="bubble" onclick="navigateTo('express')">快递站</button>
+            <button class="bubble" onclick="navigateTo('gym')">体育馆</button>
+            <button class="bubble" onclick="navigateTo('teaching')">教学楼</button>
+        </div>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 状态管理 ==========
+        let currentMenu = 'consult';
+        let currentCampus = 'chang-an';
+        let isLoading = false;
+
+        // 快捷问题配置
+        const quickQuestions = {
+            consult: [
+                '图书馆在哪里？',
+                '食堂营业时间是几点？',
+                '快递点在哪里？',
+                '教务处电话是多少？'
+            ],
+            guide: [
+                '校园卡丢失怎么办理？',
+                '奖学金怎么申请？',
+                '请假流程是什么？',
+                '档案调取需要什么？'
+            ],
+            service: [
+                '宿舍门禁时间？',
+                '校园网怎么充值？',
+                '校医院在哪？',
+                '澡堂营业时间？'
+            ],
+            navigate: []
+        };
+
+        // 校区位置映射
+        const campusLocations = {
+            'chang-an': {
+                library: '西安邮电大学长安校区图书馆',
+                canteen: '西安邮电大学长安校区旭日苑食堂',
+                admin: '西安邮电大学长安校区行政楼',
+                hospital: '西安邮电大学长安校区校医院',
+                dorm: '西安邮电大学长安校区学生宿舍',
+                express: '西安邮电大学长安校区菜鸟驿站',
+                gym: '西安邮电大学长安校区体育馆',
+                teaching: '西安邮电大学长安校区教学楼'
+            },
+            'yan-ta': {
+                library: '西安邮电大学雁塔校区图书馆',
+                canteen: '西安邮电大学雁塔校区食堂',
+                admin: '西安邮电大学雁塔校区行政楼',
+                hospital: '西安邮电大学雁塔校区校医院',
+                dorm: '西安邮电大学雁塔校区学生公寓',
+                express: '西安邮电大学雁塔校区菜鸟驿站',
+                gym: '西安邮电大学雁塔校区体育馆',
+                teaching: '西安邮电大学雁塔校区教学楼'
+            }
+        };
+
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            renderQuickButtons();
+            setupInputHandlers();
+
+            // 输入框事件
+            const input = document.getElementById('chatInput');
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        });
+
+        // ========== 设置相关 ==========
+        function loadSettings() {
+            const theme = localStorage.getItem('xipost-theme') || 'default';
+            const lang = localStorage.getItem('xipost-lang') || 'zh';
+            setTheme(theme);
+            setLanguage(lang);
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme === 'default' ? '' : theme);
+            document.body.removeAttribute('data-theme');
+            if (theme !== 'default') {
+                document.body.setAttribute('data-theme', theme);
+            }
+            localStorage.setItem('xipost-theme', theme);
+
+            // 更新按钮状态
+            document.querySelectorAll('.theme-btn[data-theme]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === theme);
+            });
+        }
+
+        function cycleTheme() {
+            const themes = ['default', 'dark', 'colorful'];
+            const current = localStorage.getItem('xipost-theme') || 'default';
+            const next = themes[(themes.indexOf(current) + 1) % themes.length];
+            setTheme(next);
+            showToast('主题已切换');
+        }
+
+        function setLanguage(lang) {
+            localStorage.setItem('xipost-lang', lang);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.textContent.includes('简体中文') || btn.textContent.includes('English')) {
+                    btn.classList.toggle('active', 
+                        (lang === 'zh' && btn.textContent.includes('简体中文')) ||
+                        (lang === 'en' && btn.textContent.includes('English'))
+                    );
+                }
+            });
+        }
+
+        // ========== 面板控制 ==========
+        function toggleHelp() {
+            const panel = document.getElementById('helpPanel');
+            const settings = document.getElementById('settingsPanel');
+            const overlay = document.getElementById('overlay');
+
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                overlay.classList.remove('show');
+            } else {
+                settings.classList.remove('open');
+                panel.classList.add('open');
+                overlay.classList.add('show');
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const help = document.getElementById('helpPanel');
+            const overlay = document.getElementById('overlay');
+
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                overlay.classList.remove('show');
+            } else {
+                help.classList.remove('open');
+                panel.classList.add('open');
+                overlay.classList.add('show');
+            }
+        }
+
+        function closeAllPanels() {
+            document.getElementById('helpPanel').classList.remove('open');
+            document.getElementById('settingsPanel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        // ========== 菜单切换 ==========
+        function switchMenu(menu) {
+            currentMenu = menu;
+            closeAllPanels();
+
+            // 更新菜单状态
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // 更新标题
+            const titles = {
+                consult: '校园日常咨询',
+                navigate: '路径导航',
+                guide: '办事指南',
+                service: '生活服务'
+            };
+            document.getElementById('chatTitle').textContent = titles[menu];
+
+            // 渲染快捷按钮
+            renderQuickButtons();
+
+            // 导航菜单显示弹窗
+            if (menu === 'navigate') {
+                document.getElementById('navPopup').classList.add('show');
+                document.getElementById('overlay').classList.add('show');
+            } else {
+                document.getElementById('navPopup').classList.remove('show');
+            }
+        }
+
+        function renderQuickButtons() {
+            const container = document.getElementById('quickButtonsGrid');
+            const questions = quickQuestions[currentMenu] || [];
+
+            if (questions.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-light); grid-column: 1/-1;">点击上方「路径导航」开始导航</p>';
+                return;
+            }
+
+            container.innerHTML = questions.map(q => `
+                <button class="quick-btn" onclick="sendQuickQuestion('${q}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    ${q}
+                </button>
+            `).join('');
+        }
+
+        // ========== 导航功能 ==========
+        function selectCampus(campus) {
+            currentCampus = campus;
+            document.querySelectorAll('.campus-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(campus === 'chang-an' ? '长安' : '雁塔'));
+            });
+        }
+
+        function navigateTo(location) {
+            const keyword = campusLocations[currentCampus][location];
+            const url = `https://uri.amap.com/navigation?to=110.299,34.145,${encodeURIComponent(keyword)}&mode=walk&callnative=1`;
+
+            window.open(url, '_blank');
+            closeNavPopup();
+            showToast('正在打开高德地图...');
+        }
+
+        function closeNavPopup() {
+            document.getElementById('navPopup').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        // ========== 对话功能 ==========
+        function sendQuickQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) {
+                showToast('请输入您的问题');
+                return;
+            }
+
+            if (isLoading) return;
+
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 隐藏欢迎页面
+            document.getElementById('welcomeSection').style.display = 'none';
+
+            // 显示加载状态
+            showTypingIndicator();
+
+            // 模拟AI回复（实际项目中应调用API）
+            setTimeout(() => {
+                hideTypingIndicator();
+                const reply = generateAIResponse(message);
+                addMessage(reply, 'bot');
+            }, 1000);
+        }
+
+        function addMessage(content, type) {
+            const container = document.getElementById('chatMessages');
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+
+            const avatarSvg = type === 'user' ?
+                '<svg viewBox="0 0 24 24" fill="none" stroke="#00A8B5" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' :
+                '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>';
+
+            msg.innerHTML = `
+                <div class="message-avatar">${avatarSvg}</div>
+                <div class="message-content">${content}</div>
+            `;
+
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            isLoading = true;
+            const container = document.getElementById('chatMessages');
+            const indicator = document.createElement('div');
+            indicator.id = 'typingIndicator';
+            indicator.className = 'message bot';
+            indicator.innerHTML = `
+                <div class="message-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    </svg>
+                </div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(indicator);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            isLoading = false;
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        // ========== AI回复生成（基于知识库） ==========
+        function generateAIResponse(question) {
+            const q = question.toLowerCase();
+
+            // 图书馆相关
+            if (q.includes('图书馆') || q.includes('看书') || q.includes('自习')) {
+                return `📚 **西安邮电大学图书馆**<br><br>长安校区图书馆位于校区中部，总建筑面积超3万平方米。<br>• 一站式学生服务大厅设置在图书馆一楼<br>• 档案馆在西区图书馆外侧东南角<br>• 常规开放时间覆盖全天课余时段，考试周会延长开放<br><br>可点击查看位置：<a href="https://uri.amap.com/navigation?to=110.299,34.145,西安邮电大学长安校区图书馆" target="_blank">高德地图导航</a>`;
+            }
+
+            // 食堂相关
+            if (q.includes('食堂') || q.includes('吃饭') || q.includes('餐厅')) {
+                return `🍽️ **长安校区食堂分布**<br><br>• **东区**：东升苑食堂<br>• **西区**：旭日苑食堂、美食广场<br><br>各食堂入驻家常菜、南北特色小吃、快餐、面食等多元品类，菜品丰富、性价比高。<br><br>可点击查看位置：<a href="https://uri.amap.com/navigation?to=110.299,34.145,西安邮电大学长安校区旭日苑食堂" target="_blank">高德地图导航</a>`;
+            }
+
+            // 快递相关
+            if (q.includes('快递') || q.includes('寄件') || q.includes('取件') || q.includes('菜鸟')) {
+                return `📦 **长安校区快递点**<br><br>**西区**：菜鸟驿站（旭日苑后面、大学生城市旁边）<br>• 服务：圆通、百世、韵达、极兔、顺丰、京东<br>• 营业时间：09:00-20:00<br><br>**东区**：东升苑食堂对面<br>• 菜鸟驿站+多多驿站<br><br>**北门**：邮政网点（仅处理邮政快递）<br>• 营业时间：09:00-18:00`;
+            }
+
+            // 教务处相关
+            if (q.includes('教务处') || q.includes('教务')) {
+                return `📞 **教务处信息**<br><br>• 联系电话：<strong>88166161</strong><br>• 办公地点：长安校区西区办公楼210<br><br>建议提前电话核实办公时间和相关事项。`;
+            }
+
+            // 宿舍相关
+            if (q.includes('宿舍') || q.includes('门禁') || q.includes('寝室')) {
+                return `🏠 **宿舍信息**<br><br>**门禁时间**：23:30<br><br>**供电时间**：<br>• 日常：6:00-23:30<br>• 5月1日-10月1日期间不断电<br><br>**其他信息**：<br>• 四人间：1200元/年<br>• 六人间：800元/年<br>• 空调租赁：420元/学年`;
+            }
+
+            // 澡堂相关
+            if (q.includes('澡堂') || q.includes('浴室') || q.includes('洗澡')) {
+                return `🚿 **浴室信息**<br><br>• 位置：西区美食广场北侧，卫生所/校医院正对面<br>• 营业时间：<strong>09:00-23:00</strong><br>• 使用方式：下载"云达人"APP，输入使用码即可<br><br>可点击查看位置：<a href="https://uri.amap.com/navigation?to=110.299,34.145,西安邮电大学长安校区浴室" target="_blank">高德地图导航</a>`;
+            }
+
+            // 校园卡相关
+            if (q.includes('校园卡') || q.includes('一卡通') || q.includes('饭卡')) {
+                return `💳 **校园卡服务**<br><br>校园卡丢失补办请前往：<br>• <strong>智慧校园综合服务中心</strong><br>• 地点：西区图文信息楼一楼<br>• 咨询电话：<strong>88166312</strong><br><br>补办流程：联系辅导员说明情况 → 填写补办申请材料 → 前往一站式服务大厅提交办理`;
+            }
+
+            // 奖学金相关
+            if (q.includes('奖学金') || q.includes('助学金')) {
+                return `🏆 **奖学金体系**<br><br>**国家奖学金**：10000元/生/年<br>**国家励志奖学金**：6000元/生/年<br>**国家助学金**：特困4200元/年，一般困难3200元/年<br><br>**校级奖学金**：<br>• 一等奖：1500元/年（3%）<br>• 二等奖：1000元/年（9%）<br>• 三等奖：500元/年（18%）<br><br>具体咨询各学院辅导员或教务处（88166161）`;
+            }
+
+            // 校医院相关
+            if (q.includes('校医院') || q.includes('医务室') || q.includes('看病')) {
+                return `🏥 **校医院信息**<br><br>• 位置：长安校区，美食广场与通信工程学院中间<br>• 服务：全科门诊、保健服务、医保办理<br><br>师生日常感冒、发烧、外伤均可校内就诊，支持校园医保报销。`;
+            }
+
+            // 默认回复
+            return `您好！我是西小邮！😊<br><br>关于"<strong>${question}</strong>"这个问题，我来帮您查询...<br><br>您可以尝试：<br>• 点击左侧菜单切换功能<br>• 使用快捷按钮快速提问<br>• 或详细描述您的问题，我会尽力为您解答！<br><br>📞 如需人工帮助，请联系智慧校园综合服务中心：<strong>88166312</strong>`;
+        }
+
+        // ========== 其他功能 ==========
+        function newConversation() {
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="welcome-section" id="welcomeSection">
+                    <svg class="welcome-avatar" viewBox="0 0 100 100">
+                        <ellipse cx="50" cy="45" rx="32" ry="30" fill="#00A8B5"/>
+                        <circle cx="22" cy="38" r="10" fill="#00A8B5"/>
+                        <circle cx="22" cy="38" r="6" fill="#70D6DD"/>
+                        <circle cx="78" cy="38" r="10" fill="#00A8B5"/>
+                        <circle cx="78" cy="38" r="6" fill="#70D6DD"/>
+                        <ellipse cx="50" cy="48" rx="24" ry="22" fill="#70D6DD"/>
+                        <ellipse cx="30" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                        <ellipse cx="70" cy="52" rx="6" ry="4" fill="#FFC8DD" opacity="0.6"/>
+                        <circle cx="40" cy="42" r="5" fill="#0F3440"/>
+                        <circle cx="60" cy="42" r="5" fill="#0F3440"/>
+                        <circle cx="41" cy="41" r="2" fill="white"/>
+                        <circle cx="61" cy="41" r="2" fill="white"/>
+                        <path d="M44 55 Q50 60 56 55" stroke="#0F3440" stroke-width="2" fill="none"/>
+                        <circle cx="50" cy="12" r="8" fill="none" stroke="#70D6DD" stroke-width="2"/>
+                        <circle cx="50" cy="12" r="14" fill="none" stroke="#70D6DD" stroke-width="2"/>
+                        <ellipse cx="50" cy="85" rx="20" ry="15" fill="#00A8B5"/>
+                        <circle cx="50" cy="82" r="8" fill="#70D6DD"/>
+                        <text x="50" y="85" text-anchor="middle" fill="#00A8B5" font-size="10" font-weight="bold">邮</text>
+                    </svg>
+                    <h2 class="welcome-title">你好，我是西小邮！👋</h2>
+                    <p class="welcome-desc">西安邮电大学智能校园导航助手，为您提供全方位的校园服务</p>
+                </div>
+            `;
+            renderQuickButtons();
+            closeAllPanels();
+            showToast('已开启新对话');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function setupInputHandlers() {
+            const input = document.getElementById('chatInput');
+            input.addEventListener('input', () => {
+                input.style.height = 'auto';
+                input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+            });
+        }
+    </script>
+</body>
+</html>
